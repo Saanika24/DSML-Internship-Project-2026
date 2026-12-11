@@ -164,6 +164,30 @@ def predict_new_purchase_orders(
     model_dir=None,
     regressor_dir=None,
 ):
+    # Validate input data before starting the prediction pipeline.
+    if new_orders is None or new_orders.empty:
+        raise ValueError("New purchase orders cannot be empty.")
+
+    if historical_orders is None or historical_orders.empty:
+        raise ValueError("Historical purchase orders cannot be empty.")
+
+    required_columns = {
+        "supplier_id",
+        "sku_id",
+        "warehouse",
+        "order_date",
+        "promised_delivery_date",
+        "quantity_ordered",
+        "unit_cost",
+    }
+
+    missing_columns = required_columns - set(new_orders.columns)
+
+    if missing_columns:
+        raise ValueError(
+            f"New purchase orders are missing required columns: "
+            f"{sorted(missing_columns)}"
+        )
     """Build inference features and predict delays for new purchase orders."""
 
     from src.prediction.feature_engineering import build_inference_features
